@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.1.0](https://github.com/jalibu/MMM-NINA/compare/v2.0.5...v2.1.0) (2026-12-02)
+
+### Added
+
+* **config:** add module config schema ([967203f](https://github.com/jalibu/MMM-NINA/commit/967203f5c519df5756fc4c17191a0178c540733b))
+
+### Fixed
+
+* **backend:** handle async notification errors ([cc04467](https://github.com/jalibu/MMM-NINA/commit/cc04467fbeeac076e0e588a1a1bc151f79143623))
+
+### Chores
+
+* convert changelog config to mjs ([21603cb](https://github.com/jalibu/MMM-NINA/commit/21603cb75565206257a14aadfb41d8e46ffca5a0))
+* update devDependencies ([781e813](https://github.com/jalibu/MMM-NINA/commit/781e813ec9815652babf4a118c75e3866db16f15))
+
+### Code Refactoring
+
+* enable strict TypeScript lint rules ([c78468f](https://github.com/jalibu/MMM-NINA/commit/c78468fb461771bc4b7a88b5f283887d615d5ab1))
+
 ## [2.0.5](https://github.com/jalibu/MMM-NINA/compare/v2.0.4...v2.0.5) (2026-09-18)
 
 ### Performance Improvements
