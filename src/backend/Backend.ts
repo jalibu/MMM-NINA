@@ -52,33 +52,37 @@ interface BackendContext {
  * @param payload - Notification payload supplied by the frontend.
  */
 async function handleSocketNotification(context: BackendContext, notification: string, payload: unknown) {
-  if (notification === 'NINA_ALERTS_REQUEST') {
-    const alerts: Alert[] = []
-    const { config, identifier } = payload as { config: Config; identifier: string }
+  try {
+    if (notification === 'NINA_ALERTS_REQUEST') {
+      const alerts: Alert[] = []
+      const { config, identifier } = payload as { config: Config; identifier: string }
 
-    const rawAgs = Array.isArray(config.ags) ? config.ags : [config.ags]
-    const validAgs = getValidAgsEntries(rawAgs)
+      const rawAgs = Array.isArray(config.ags) ? config.ags : [config.ags]
+      const validAgs = getValidAgsEntries(rawAgs)
 
-    const responses = await fetchDashboardAlerts(validAgs.map(({ normalized }) => normalized))
+      const responses = await fetchDashboardAlerts(validAgs.map(({ normalized }) => normalized))
 
-    for (const [i, result] of responses.entries()) {
-      if (result.status === 'rejected') {
-        Log.warn(`API request for ${validAgs[i].raw} failed:`, result.reason)
-      } else {
-        const cityName = cityNamesByAgs.get(validAgs[i].normalized) ?? null
-        if (!cityName) {
-          Log.warn(`AGS '${validAgs[i].normalized}' konnte keiner Gemeinde zugeordnet werden.`)
+      for (const [i, result] of responses.entries()) {
+        if (result.status === 'rejected') {
+          Log.warn(`API request for ${validAgs[i].raw} failed:`, result.reason)
+        } else {
+          const cityName = cityNamesByAgs.get(validAgs[i].normalized) ?? null
+          if (!cityName) {
+            Log.warn(`AGS '${validAgs[i].normalized}' konnte keiner Gemeinde zugeordnet werden.`)
+          }
+          alerts.push(...transformNinaAlerts(result.value, config, cityName))
         }
-        alerts.push(...transformNinaAlerts(result.value, config, cityName))
       }
-    }
 
-    context.sendSocketNotification('NINA_ALERTS_RESPONSE', {
-      alerts: removeDuplicates(orderBySeverity(alerts, config), config),
-      identifier
-    })
-  } else {
-    Log.warn(`${notification} is invalid notification`)
+      context.sendSocketNotification('NINA_ALERTS_RESPONSE', {
+        alerts: removeDuplicates(orderBySeverity(alerts, config), config),
+        identifier
+      })
+    } else {
+      Log.warn(`${notification} is invalid notification`)
+    }
+  } catch (error) {
+    Log.error(`Failed to handle notification '${notification}':`, error)
   }
 }
 
