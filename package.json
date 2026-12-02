@@ -49,18 +49,18 @@
     "@rollup/plugin-commonjs": "^29.0.3",
     "@rollup/plugin-json": "^6.1.0",
     "@rollup/plugin-node-resolve": "^16.0.3",
-    "@rollup/plugin-terser": "^1.0.0",
-    "@rollup/plugin-typescript": "^12.3.0",
+    "@rollup/plugin-terser": "^1.0.2",
+    "@rollup/plugin-typescript": "^12.3.1",
     "@types/magicmirror-module": "^2.16.6",
-    "commit-and-tag-version": "^13.2.1",
-    "eslint": "^10.10.0",
-    "eslint-plugin-jsdoc": "^64.5.3",
-    "prettier": "^3.9.8",
-    "rollup": "^4.63.3",
+    "commit-and-tag-version": "^13.5.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-jsdoc": "^65.6.3",
+    "prettier": "^3.10.1",
+    "rollup": "^4.69.2",
     "simple-git-hooks": "^2.14.0",
-    "tslib": "^2.8.1",
+    "tslib": "^2.9.1",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.70.0"
+    "typescript-eslint": "^8.74.0"
   },
   "allowScripts": {
     "simple-git-hooks@2.14.0": true
