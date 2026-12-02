@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["ags"],
+  "properties": {
+    "ags": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^\\d{12}$",
+          "description": "Single 12-digit official municipality key"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^\\d{12}$"
+          },
+          "description": "One or more 12-digit official municipality keys"
+        }
+      ],
+      "default": ["110000000000"],
+      "description": "Official municipality or regional key"
+    },
+    "downgradeCancelSeverity": {
+      "type": "boolean",
+      "default": true,
+      "description": "Display cancelled warnings with a green severity"
+    },
+    "downgradeLhpSeverity": {
+      "type": "boolean",
+      "default": false,
+      "description": "Downgrade LHP warnings to minor severity"
+    },
+    "excludeProviders": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "string",
+        "enum": ["MOWAS", "DWD", "BIWAPP", "LHP"]
+      },
+      "description": "Providers whose alerts should be hidden"
+    },
+    "hideCancelledWarnings": {
+      "type": "boolean",
+      "default": false,
+      "description": "Hide cancelled warnings"
+    },
+    "maxAgeInHours": {
+      "type": "number",
+      "minimum": 0,
+      "default": 6,
+      "description": "Maximum age of warnings in hours"
+    },
+    "maxWidth": {
+      "type": "string",
+      "description": "Maximum module width as a CSS value"
+    },
+    "mergeAlertsById": {
+      "type": "boolean",
+      "default": true,
+      "description": "Merge matching alerts queried for multiple municipalities"
+    },
+    "mergeAlertsByTitle": {
+      "type": "boolean",
+      "default": true,
+      "description": "Merge alerts with the same title"
+    },
+    "orderBySeverity": {
+      "type": "boolean",
+      "default": true,
+      "description": "Display warnings from highest to lowest severity"
+    },
+    "showCity": {
+      "type": "boolean",
+      "default": true,
+      "description": "Show the municipality name"
+    },
+    "showDate": {
+      "type": "boolean",
+      "default": true,
+      "description": "Show the warning date"
+    },
+    "showIcon": {
+      "type": "boolean",
+      "default": true,
+      "description": "Show warning icons"
+    },
+    "showNoWarning": {
+      "type": "boolean",
+      "default": false,
+      "description": "Show a message when no warnings exist"
+    },
+    "theme": {
+      "type": "string",
+      "enum": ["top", "top-floating", "side"],
+      "default": "side",
+      "description": "Module layout theme"
+    },
+    "updateIntervalInSeconds": {
+      "type": "number",
+      "minimum": 0,
+      "default": 120,
+      "description": "Alert refresh interval in seconds"
+    }
+  }
+}
