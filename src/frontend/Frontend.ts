@@ -2,6 +2,33 @@ import * as Log from 'logger'
 import { Config } from '../types/Config'
 import { Alert } from '../types/Alert'
 
+interface FrontendContext {
+  config: Config
+  identifier: string
+  sendSocketNotification(notification: string, payload: unknown): void
+}
+
+/**
+ * Requests the latest NINA alerts from the backend.
+ * @param context - Frontend module context and configuration.
+ */
+function loadData(context: FrontendContext) {
+  context.sendSocketNotification('NINA_ALERTS_REQUEST', {
+    config: context.config,
+    identifier: context.identifier
+  })
+}
+
+/**
+ * Schedules periodic alert requests.
+ * @param context - Frontend module context and configuration.
+ */
+function scheduleUpdate(context: FrontendContext) {
+  setInterval(() => {
+    loadData(context)
+  }, context.config.updateIntervalInSeconds * 1000)
+}
+
 Module.register<Config>('MMM-NINA', {
   defaults: {
     ags: '110000000000',
@@ -40,30 +67,17 @@ Module.register<Config>('MMM-NINA', {
   getTemplateData() {
     return {
       config: this.config,
-      alerts: this.alerts
+      alerts: this.alerts as Alert[]
     }
   },
 
   start() {
     // Initialize alerts to avoid undefined template access before first fetch
-    this.alerts = []
+    this.alerts = [] as Alert[]
 
-    this.loadData()
-    this.scheduleUpdate()
+    loadData(this)
+    scheduleUpdate(this)
     this.updateDom()
-  },
-
-  scheduleUpdate() {
-    setInterval(() => {
-      this.loadData()
-    }, this.config.updateIntervalInSeconds * 1000)
-  },
-
-  loadData() {
-    this.sendSocketNotification('NINA_ALERTS_REQUEST', {
-      config: this.config,
-      identifier: this.identifier
-    })
   },
 
   socketNotificationReceived(notificationIdentifier: string, payload: unknown) {

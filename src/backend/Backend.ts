@@ -41,39 +41,53 @@ function getValidAgsEntries(rawAgs: string[]): { raw: string; normalized: string
   return validAgs
 }
 
+interface BackendContext {
+  sendSocketNotification(notification: string, payload: unknown): void
+}
+
+/**
+ * Handles a MagicMirror socket notification asynchronously.
+ * @param context - Backend context used to send the response.
+ * @param notification - Notification name received from the frontend.
+ * @param payload - Notification payload supplied by the frontend.
+ */
+async function handleSocketNotification(context: BackendContext, notification: string, payload: unknown) {
+  if (notification === 'NINA_ALERTS_REQUEST') {
+    const alerts: Alert[] = []
+    const { config, identifier } = payload as { config: Config; identifier: string }
+
+    const rawAgs = Array.isArray(config.ags) ? config.ags : [config.ags]
+    const validAgs = getValidAgsEntries(rawAgs)
+
+    const responses = await fetchDashboardAlerts(validAgs.map(({ normalized }) => normalized))
+
+    for (const [i, result] of responses.entries()) {
+      if (result.status === 'rejected') {
+        Log.warn(`API request for ${validAgs[i].raw} failed:`, result.reason)
+      } else {
+        const cityName = cityNamesByAgs.get(validAgs[i].normalized) ?? null
+        if (!cityName) {
+          Log.warn(`AGS '${validAgs[i].normalized}' konnte keiner Gemeinde zugeordnet werden.`)
+        }
+        alerts.push(...transformNinaAlerts(result.value, config, cityName))
+      }
+    }
+
+    context.sendSocketNotification('NINA_ALERTS_RESPONSE', {
+      alerts: removeDuplicates(orderBySeverity(alerts, config), config),
+      identifier
+    })
+  } else {
+    Log.warn(`${notification} is invalid notification`)
+  }
+}
+
 module.exports = NodeHelper.create({
   start() {
     Log.log(`${this.name} helper method started...`)
   },
 
-  async socketNotificationReceived(notification: string, payload: unknown) {
-    if (notification === 'NINA_ALERTS_REQUEST') {
-      const alerts: Alert[] = []
-      const { config, identifier } = payload as { config: Config; identifier: string }
-
-      const rawAgs = Array.isArray(config.ags) ? config.ags : [config.ags]
-      const validAgs = getValidAgsEntries(rawAgs)
-
-      const responses = await fetchDashboardAlerts(validAgs.map(({ normalized }) => normalized))
-
-      for (const [i, result] of responses.entries()) {
-        if (result.status === 'rejected') {
-          Log.warn(`API request for ${validAgs[i].raw} failed:`, result.reason)
-        } else {
-          const cityName = cityNamesByAgs.get(validAgs[i].normalized) ?? null
-          if (!cityName) {
-            Log.warn(`AGS '${validAgs[i].normalized}' konnte keiner Gemeinde zugeordnet werden.`)
-          }
-          alerts.push(...transformNinaAlerts(result.value, config, cityName))
-        }
-      }
-
-      this.sendSocketNotification('NINA_ALERTS_RESPONSE', {
-        alerts: removeDuplicates(orderBySeverity(alerts, config), config),
-        identifier
-      })
-    } else {
-      Log.warn(`${notification} is invalid notification`)
-    }
+  socketNotificationReceived(notification: string, payload: unknown) {
+    void handleSocketNotification(this, notification, payload)
   }
 })

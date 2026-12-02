@@ -12,7 +12,7 @@ export async function fetchDashboardAlerts(ags: string[], fetcher: typeof fetch 
     ags.map(async (agsCode) => {
       const response = await fetcher(`https://warnung.bund.de/api31/dashboard/${toDashboardAgs(agsCode)}.json`)
       if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`)
+        throw new Error(`HTTP ${String(response.status)}: ${response.statusText}`)
       }
       return (await response.json()) as Alert[]
     })

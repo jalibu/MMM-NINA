@@ -18,12 +18,12 @@ export function transformNinaAlerts(alerts: Alert[], config: Config, cityName: s
 
     return (
       (now - Date.parse(alert.sent)) / (1000 * 60 * 60) <= config.maxAgeInHours &&
-      !config.excludeProviders.includes(alert?.payload?.data?.provider)
+      !config.excludeProviders.includes(alert.payload.data.provider)
     )
   })
 
   return filtered.map((alert) => {
-    if (alert?.payload?.data?.provider?.toLocaleLowerCase() === 'lhp' && config.downgradeLhpSeverity) {
+    if (alert.payload.data.provider.toLocaleLowerCase() === 'lhp' && config.downgradeLhpSeverity) {
       alert.payload.data.severity = 'Moderate'
     }
 
@@ -65,8 +65,11 @@ export function orderBySeverity(alerts: Alert[], config: Config): Alert[] {
 function isDuplicate(alert: Alert, existing: Alert, config: Config): boolean {
   const isSameId = config.mergeAlertsById && alert.id === existing.id
   const isSameTitle =
-    config.mergeAlertsByTitle && !!(alert.i18nTitle.de && alert.i18nTitle.de === existing.i18nTitle.de)
-  return !!(isSameId || isSameTitle)
+    config.mergeAlertsByTitle &&
+    alert.i18nTitle.de !== undefined &&
+    alert.i18nTitle.de.length > 0 &&
+    alert.i18nTitle.de === existing.i18nTitle.de
+  return isSameId || isSameTitle
 }
 
 /**
