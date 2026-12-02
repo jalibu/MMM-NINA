@@ -1,5 +1,4 @@
-/* global module */
-module.exports = {
+export default {
   types: [
     { type: 'feat', section: 'Added' },
     { type: 'fix', section: 'Fixed' },

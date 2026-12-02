@@ -29,7 +29,7 @@
     "lint": "eslint && prettier --check .",
     "lint:fix": "eslint --fix && prettier . --write",
     "prepare": "simple-git-hooks || true",
-    "release": "commit-and-tag-version --commit-all --config ./changelog.config.cjs",
+    "release": "commit-and-tag-version --commit-all --config ./changelog.config.mjs",
     "test": "node --run type-check && node --run lint && node --run test:unit",
     "test:unit": "node --run test:unit:build && node --test tests/unit/**/*.test.mjs",
     "test:unit:build": "node -e \"require('node:fs').rmSync('.test-dist', { recursive: true, force: true })\" && tsc -p tsconfig.unit-tests.json",
