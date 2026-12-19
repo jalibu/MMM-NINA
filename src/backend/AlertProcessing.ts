@@ -1,4 +1,4 @@
-import type { Alert } from '../types/Alert'
+import type { NinaAlert, ProcessedAlert } from '../types/Alert'
 import type { Config } from '../types/Config'
 
 /**
@@ -8,7 +8,7 @@ import type { Config } from '../types/Config'
  * @param cityName - Gemeindename fuer den AGS-Code (oder null)
  * @returns Gefilterte und angereicherte Alerts mit Stadt-Namen
  */
-export function transformNinaAlerts(alerts: Alert[], config: Config, cityName: string | null): Alert[] {
+export function transformNinaAlerts(alerts: NinaAlert[], config: Config, cityName: string | null): ProcessedAlert[] {
   const now = new Date(Date.now()).getTime()
 
   const filtered = alerts.filter((alert) => {
@@ -23,17 +23,24 @@ export function transformNinaAlerts(alerts: Alert[], config: Config, cityName: s
   })
 
   return filtered.map((alert) => {
+    const severity = alert.payload.data.severity
+    let nextSeverity = severity
     if (alert.payload.data.provider.toLocaleLowerCase() === 'lhp' && config.downgradeLhpSeverity) {
-      alert.payload.data.severity = 'Moderate'
+      nextSeverity = 'Moderate'
     }
 
     if (alert.payload.data.msgType === 'Cancel' && config.downgradeCancelSeverity) {
-      alert.payload.data.severity = 'Cancel'
+      nextSeverity = 'Cancel'
     }
 
-    alert.cityNames = cityName ? [cityName] : []
-
-    return alert
+    return {
+      ...alert,
+      payload: {
+        ...alert.payload,
+        data: { ...alert.payload.data, severity: nextSeverity }
+      },
+      cityNames: cityName ? [cityName] : []
+    }
   })
 }
 
@@ -43,7 +50,7 @@ export function transformNinaAlerts(alerts: Alert[], config: Config, cityName: s
  * @param config - Konfiguration mit orderBySeverity-Flag
  * @returns Sortierte Alerts (Severe > Moderate > Minor > Cancel) oder unveränderte Liste
  */
-export function orderBySeverity(alerts: Alert[], config: Config): Alert[] {
+export function orderBySeverity(alerts: ProcessedAlert[], config: Config): ProcessedAlert[] {
   if (config.orderBySeverity) {
     const severityOrder = ['Severe', 'Moderate', 'Minor', 'Cancel']
 
@@ -62,7 +69,7 @@ export function orderBySeverity(alerts: Alert[], config: Config): Alert[] {
  * @param config - Konfiguration mit mergeAlertsById/Title-Flags
  * @returns true wenn die Alerts als Duplikat gelten, sonst false
  */
-function isDuplicate(alert: Alert, existing: Alert, config: Config): boolean {
+function isDuplicate(alert: ProcessedAlert, existing: ProcessedAlert, config: Config): boolean {
   const isSameId = config.mergeAlertsById && alert.id === existing.id
   const isSameTitle =
     config.mergeAlertsByTitle &&
@@ -78,8 +85,8 @@ function isDuplicate(alert: Alert, existing: Alert, config: Config): boolean {
  * @param config - Konfiguration mit mergeAlertsById/Title-Flags
  * @returns Gefilterte Alerts mit zusammengefassten Stadt-Namen
  */
-export function removeDuplicates(alerts: Alert[], config: Config): Alert[] {
-  const result: Alert[] = []
+export function removeDuplicates(alerts: ProcessedAlert[], config: Config): ProcessedAlert[] {
+  const result: ProcessedAlert[] = []
 
   for (const alert of alerts) {
     const existing = result.find((a) => isDuplicate(alert, a, config))

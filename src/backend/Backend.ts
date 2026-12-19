@@ -1,7 +1,6 @@
 import NodeHelper from 'node_helper'
 import * as Log from 'logger'
-import { Config } from '../types/Config'
-import { Alert } from '../types/Alert'
+import { AlertsRequest, AlertsResponse, ProcessedAlert } from '../types/Alert'
 import { normalizeAgs } from './Ags'
 import { orderBySeverity, removeDuplicates, transformNinaAlerts } from './AlertProcessing'
 import { fetchDashboardAlerts } from './NinaApi'
@@ -42,7 +41,7 @@ function getValidAgsEntries(rawAgs: string[]): { raw: string; normalized: string
 }
 
 interface BackendContext {
-  sendSocketNotification(notification: string, payload: unknown): void
+  sendSocketNotification(notification: 'NINA_ALERTS_RESPONSE', payload: AlertsResponse): void
 }
 
 /**
@@ -51,11 +50,11 @@ interface BackendContext {
  * @param notification - Notification name received from the frontend.
  * @param payload - Notification payload supplied by the frontend.
  */
-async function handleSocketNotification(context: BackendContext, notification: string, payload: unknown) {
+async function handleSocketNotification(context: BackendContext, notification: string, payload: AlertsRequest) {
   try {
     if (notification === 'NINA_ALERTS_REQUEST') {
-      const alerts: Alert[] = []
-      const { config, identifier } = payload as { config: Config; identifier: string }
+      const alerts: ProcessedAlert[] = []
+      const { config, identifier } = payload
 
       const rawAgs = Array.isArray(config.ags) ? config.ags : [config.ags]
       const validAgs = getValidAgsEntries(rawAgs)
@@ -74,10 +73,11 @@ async function handleSocketNotification(context: BackendContext, notification: s
         }
       }
 
-      context.sendSocketNotification('NINA_ALERTS_RESPONSE', {
+      const response: AlertsResponse = {
         alerts: removeDuplicates(orderBySeverity(alerts, config), config),
         identifier
-      })
+      }
+      context.sendSocketNotification('NINA_ALERTS_RESPONSE', response)
     } else {
       Log.warn(`${notification} is invalid notification`)
     }
@@ -91,7 +91,7 @@ module.exports = NodeHelper.create({
     Log.log(`${this.name} helper method started...`)
   },
 
-  socketNotificationReceived(notification: string, payload: unknown) {
+  socketNotificationReceived(notification: string, payload: AlertsRequest) {
     void handleSocketNotification(this, notification, payload)
   }
 })

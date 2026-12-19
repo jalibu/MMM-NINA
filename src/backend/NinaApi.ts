@@ -1,4 +1,4 @@
-import type { Alert } from '../types/Alert'
+import type { NinaAlert } from '../types/Alert'
 import { toDashboardAgs } from './Ags'
 
 /**
@@ -14,7 +14,7 @@ export async function fetchDashboardAlerts(ags: string[], fetcher: typeof fetch 
       if (!response.ok) {
         throw new Error(`HTTP ${String(response.status)}: ${response.statusText}`)
       }
-      return (await response.json()) as Alert[]
+      return (await response.json()) as NinaAlert[]
     })
   )
 }

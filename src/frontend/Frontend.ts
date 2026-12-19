@@ -1,11 +1,13 @@
 import * as Log from 'logger'
 import { Config } from '../types/Config'
-import { Alert } from '../types/Alert'
+import { Alert, AlertsRequest, AlertsResponse } from '../types/Alert'
 
-interface FrontendContext {
-  config: Config
-  identifier: string
-  sendSocketNotification(notification: string, payload: unknown): void
+interface NinaModule {
+  alerts: Alert[]
+}
+
+type FrontendContext = Pick<Module.ModuleProperties<Config>, 'config' | 'identifier'> & {
+  sendSocketNotification(notification: 'NINA_ALERTS_REQUEST', payload: AlertsRequest): void
 }
 
 /**
@@ -13,10 +15,11 @@ interface FrontendContext {
  * @param context - Frontend module context and configuration.
  */
 function loadData(context: FrontendContext) {
-  context.sendSocketNotification('NINA_ALERTS_REQUEST', {
+  const payload: AlertsRequest = {
     config: context.config,
     identifier: context.identifier
-  })
+  }
+  context.sendSocketNotification('NINA_ALERTS_REQUEST', payload)
 }
 
 /**
@@ -29,7 +32,7 @@ function scheduleUpdate(context: FrontendContext) {
   }, context.config.updateIntervalInSeconds * 1000)
 }
 
-Module.register<Config>('MMM-NINA', {
+Module.register<Config, NinaModule>('MMM-NINA', {
   defaults: {
     ags: '110000000000',
     downgradeCancelSeverity: true,
@@ -64,25 +67,27 @@ Module.register<Config>('MMM-NINA', {
     return 'templates/MMM-NINA.njk'
   },
 
+  alerts: [],
+
   getTemplateData() {
     return {
       config: this.config,
-      alerts: this.alerts as Alert[]
+      alerts: this.alerts
     }
   },
 
   start() {
     // Initialize alerts to avoid undefined template access before first fetch
-    this.alerts = [] as Alert[]
+    this.alerts = []
 
     loadData(this)
     scheduleUpdate(this)
     this.updateDom()
   },
 
-  socketNotificationReceived(notificationIdentifier: string, payload: unknown) {
+  socketNotificationReceived(notificationIdentifier: string, payload: AlertsResponse) {
     if (notificationIdentifier === 'NINA_ALERTS_RESPONSE') {
-      const { alerts, identifier } = payload as { alerts: Alert[]; identifier: string }
+      const { alerts, identifier } = payload
 
       // Ignore responses meant for other module instances
       if (identifier !== this.identifier) {
@@ -95,11 +100,10 @@ Module.register<Config>('MMM-NINA', {
         timeStyle: 'short'
       })
 
-      this.alerts = alerts.map((alert: Alert) => {
-        alert.date = dateFormatter.format(new Date(alert.sent))
-
-        return alert
-      })
+      this.alerts = alerts.map((alert) => ({
+        ...alert,
+        date: dateFormatter.format(new Date(alert.sent))
+      }))
       this.updateDom()
 
       Log.log('Alerts', this.alerts)

@@ -1,8 +1,8 @@
-export interface Alert {
+import type { Config } from './Config'
+
+export interface NinaAlert {
   id: string
   sent: string
-  date: string
-  cityNames: string[]
   payload: {
     data: {
       severity: string
@@ -17,6 +17,24 @@ export interface Alert {
   i18nTitle: {
     de?: string
   }
+}
+
+export interface ProcessedAlert extends NinaAlert {
+  cityNames: string[]
+}
+
+export interface Alert extends ProcessedAlert {
+  date: string
+}
+
+export interface AlertsRequest {
+  config: Config
+  identifier: string
+}
+
+export interface AlertsResponse {
+  alerts: ProcessedAlert[]
+  identifier: string
 }
 
 export interface AlertDetails {
