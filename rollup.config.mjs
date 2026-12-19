@@ -38,7 +38,6 @@ export default [
     external: ['logger'],
     plugins: frontendPlugins,
     output: {
-      banner: bannerText,
       file: `./${pkg.main}`,
       format: 'iife',
       globals: {
@@ -51,7 +50,6 @@ export default [
     external: ['node_helper', 'logger'],
     plugins: backendPlugins,
     output: {
-      banner: bannerText,
       file: './node_helper.js',
       format: 'cjs'
     }
