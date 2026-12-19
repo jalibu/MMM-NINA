@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.1.1](https://github.com/jalibu/MMM-NINA/compare/v2.1.0...v2.1.1) (2026-12-19)
+
+### Chores
+
+* update devDependencies ([2e569f4](https://github.com/jalibu/MMM-NINA/commit/2e569f4ec2e786ee13f695351992b7530bdeee43))
+
+### Code Refactoring
+
+* **alerts:** simplify current time lookup ([5678104](https://github.com/jalibu/MMM-NINA/commit/5678104a14a98bb5740761e10cba930cf1d7d0b9))
+* **types:** model NINA alert pipeline ([9261bde](https://github.com/jalibu/MMM-NINA/commit/9261bde3a6cab4a396efcef61e96050b90c8e5e0))
+
+### Build System
+
+* **release:** centralize release config ([e7e6e2f](https://github.com/jalibu/MMM-NINA/commit/e7e6e2f5ad8d6ba5f8e716be5f126a669f52d870))
+* **rollup:** remove redundant banner config ([469cec1](https://github.com/jalibu/MMM-NINA/commit/469cec13eaef96a2f70b094f7229afa1102692cd))
+
 ## [2.1.0](https://github.com/jalibu/MMM-NINA/compare/v2.0.5...v2.1.0) (2026-12-02)
 
 ### Added
