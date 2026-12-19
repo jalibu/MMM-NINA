@@ -9,7 +9,7 @@ import type { Config } from '../types/Config'
  * @returns Gefilterte und angereicherte Alerts mit Stadt-Namen
  */
 export function transformNinaAlerts(alerts: NinaAlert[], config: Config, cityName: string | null): ProcessedAlert[] {
-  const now = new Date(Date.now()).getTime()
+  const now = Date.now()
 
   const filtered = alerts.filter((alert) => {
     if (config.hideCancelledWarnings && alert.payload.data.msgType === 'Cancel') {
