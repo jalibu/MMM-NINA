@@ -9,5 +9,8 @@ export default {
     { type: 'test', section: 'Tests' },
     { type: 'build', section: 'Build System' },
     { type: 'ci', section: 'Continuous Integration' }
-  ]
+  ],
+  scripts: {
+    postbump: 'node --run build && git add MMM-NINA.js node_helper.js'
+  }
 }

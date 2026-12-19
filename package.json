@@ -39,11 +39,6 @@
     "pre-commit": "node --run test",
     "pre-push": "node --run build"
   },
-  "commit-and-tag-version": {
-    "scripts": {
-      "postbump": "node --run build && git add MMM-NINA.js node_helper.js"
-    }
-  },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@rollup/plugin-commonjs": "^29.1.2",
